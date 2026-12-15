@@ -4,6 +4,39 @@ export const UNITS = ['Stk.', 'kg', 'g', 'l', 'Fl.', 'Portion', 'Pers.', 'Std.',
 /** Maximum length of a unit string (same limit as the schemas). */
 export const UNIT_MAX_LENGTH = 20
 
+// Plurals of the listed units and of common custom ones, keyed in lower case. Abbreviations and words whose plural is
+// the singular (Stück, Teller) are missing on purpose: they and unknown words print as entered.
+const PLURALS: Record<string, string> = {
+  portion: 'Portionen',
+  pauschale: 'Pauschalen',
+  flasche: 'Flaschen',
+  kiste: 'Kisten',
+  dose: 'Dosen',
+  packung: 'Packungen',
+  schale: 'Schalen',
+  platte: 'Platten',
+  stunde: 'Stunden',
+  person: 'Personen',
+  gutschein: 'Gutscheine',
+  tag: 'Tage',
+  nacht: 'Nächte',
+  glas: 'Gläser',
+  'menü': 'Menüs',
+  karton: 'Kartons',
+}
+
+/** Plural of a unit ("Portion" -> "Portionen"); a lower-case first letter stays lower case. */
+export function pluralUnit(unit: string): string {
+  const plural = PLURALS[unit.toLowerCase()]
+  if (!plural) return unit
+  return unit[0] === unit[0].toLowerCase() ? plural[0].toLowerCase() + plural.slice(1) : plural
+}
+
+/** The unit as printed next to a quantity: singular for exactly one, plural otherwise (also 0,5 and 0). */
+export function unitForQuantity(unit: string, quantity: number): string {
+  return quantity === 1 ? unit : pluralUnit(unit)
+}
+
 /** Select value of the "Andere …" option; never submitted as a unit. */
 export const OTHER_UNIT = '__other__'
 

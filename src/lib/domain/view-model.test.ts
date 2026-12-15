@@ -121,6 +121,24 @@ describe('buildInvoiceViewModel', () => {
     expect(plain.totals.gross).toBe(`312,40${NBSP}€`)
   })
 
+  test('the unit is plural unless the quantity is exactly one', () => {
+    const portions = buildInvoiceViewModel(
+      {
+        ...input,
+        items: [
+          { description: 'Mittagessen', quantity: 47, unit: 'Portion', unitPriceGross: 9.5, vatRate: 7 },
+          { description: 'Mittagessen', quantity: 1, unit: 'Portion', unitPriceGross: 9.5, vatRate: 7 },
+          { description: 'Suppe', quantity: 0.5, unit: 'Portion', unitPriceGross: 4, vatRate: 7 },
+        ],
+      },
+      company,
+      defaultTheme,
+    )
+    expect(portions.items[0]).toMatchObject({ unit: 'Portionen', line: `47 Portionen Mittagessen à 9,50${NBSP}€` })
+    expect(portions.items[1]).toMatchObject({ unit: 'Portion', line: `1 Portion Mittagessen à 9,50${NBSP}€` })
+    expect(portions.items[2]).toMatchObject({ unit: 'Portionen' })
+  })
+
   test('tax groups and totals', () => {
     expect(vm.taxGroups).toEqual([
       { rate: '7 %', net: `55,89${NBSP}€`, vat: `3,91${NBSP}€`, gross: `59,80${NBSP}€` },

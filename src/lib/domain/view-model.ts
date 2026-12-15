@@ -1,9 +1,10 @@
 import { bankAccountsOf, type Company, formatIban } from './company'
 import { addDays, formatDateDe } from './dates'
-import { formatEuro, formatQuantity, formatVatRate, toCents } from './money'
+import { formatEuro, formatQuantity, formatVatRate, toCents, toMilli } from './money'
 import { fillPlaceholders } from './placeholders'
 import type { Theme } from './theme'
 import { calcTotals, type Discount, type Totals } from './totals'
+import { unitForQuantity } from './units'
 
 export type Recipient = {
   name: string
@@ -165,13 +166,14 @@ function itemRows(lines: InvoiceLineInput[], totals: Totals): InvoiceViewModel['
     const i = index
     // Without a quantity the line is a plain amount: no quantity, unit or unit price, only the total.
     const quantity = line.quantity === null ? null : formatQuantity(line.quantity)
+    const unit = line.quantity === null ? '' : unitForQuantity(line.unit, toMilli(line.quantity) / 1000)
     const unitPrice = formatEuro(toCents(line.unitPriceGross))
     return {
       kind: 'item',
       position: i + 1,
       description: line.description,
       quantity: quantity ?? '',
-      unit: quantity === null ? '' : line.unit,
+      unit,
       unitPrice: quantity === null ? '' : unitPrice,
       vatRate: formatVatRate(line.vatRate),
       total: formatEuro(totals.lineTotalsCents[i]),
@@ -179,7 +181,7 @@ function itemRows(lines: InvoiceLineInput[], totals: Totals): InvoiceViewModel['
       line:
         quantity === null
           ? line.description
-          : `${[quantity, line.unit, line.description].filter((part) => part !== '').join(' ')} à ${unitPrice}`,
+          : `${[quantity, unit, line.description].filter((part) => part !== '').join(' ')} à ${unitPrice}`,
     }
   })
 }
