@@ -42,7 +42,7 @@ services:
       retries: 20
 
   auth:
-    image: supabase/gotrue:v2.197.0
+    image: supabase/gotrue:v2.200.0
     restart: unless-stopped
     logging: *logging
     mem_limit: 256m
@@ -106,7 +106,7 @@ services:
       retries: 20
 
   storage:
-    image: supabase/storage-api:v1.81.0
+    image: supabase/storage-api:v1.112.8
     restart: unless-stopped
     logging: *logging
     mem_limit: 256m
@@ -173,7 +173,7 @@ services:
 
   caddy:
     # With TLS_MODE=duckdns, compose.duckdns.yml replaces this image by a build (COMPOSE_FILE in .env, see .env.example).
-    image: caddy:2.11.7-alpine
+    image: caddy:2.11.9-alpine
     restart: unless-stopped
     logging: *logging
     mem_limit: 128m

@@ -26,7 +26,7 @@ jobs:
           persist-credentials: false # no later step needs git credentials
       - uses: actions/setup-node@v7
         with:
-          node-version: 24.22.0 # same as deploy/self-hosted/app.Dockerfile
+          node-version: 24.24.0 # same as deploy/self-hosted/app.Dockerfile
           cache: npm
       - run: npm ci
       - run: npm audit --omit=dev

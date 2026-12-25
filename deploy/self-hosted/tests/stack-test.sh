@@ -175,7 +175,7 @@ services_with_tls_settings() {
 caddy_image_is_plain_official() {
   local id
   id="$(compose ps -q caddy)"
-  [ "$(docker inspect -f '{{.Config.Image}}' "$id")" = caddy:2.11.7-alpine ] &&
+  [ "$(docker inspect -f '{{.Config.Image}}' "$id")" = caddy:2.11.9-alpine ] &&
     ! docker image inspect "$TEST_PROJECT-caddy" >/dev/null 2>&1 &&
     ! compose exec -T caddy caddy list-modules | grep -qx dns.providers.duckdns
 }
@@ -222,7 +222,7 @@ duckdns_switch_checks() { # duckdns_switch_checks <dummy token>
   check "(dw) switching back: update builds only the app (no Caddy build)" bash -c "grep -q 'Building the new app image' <<<\"\$1\" && ! grep -q 'Caddy images' <<<\"\$1\"" _ "$out"
   check "(dw) switching back: Caddy runs the plain official image again" bash -c "
     id=\$(docker compose --project-directory '$DEPLOY_DIR' --env-file '$ENV_FILE' -p '$TEST_PROJECT' ps -q caddy) &&
-    [ \"\$(docker inspect -f '{{.Config.Image}}' \"\$id\")\" = caddy:2.11.7-alpine ]"
+    [ \"\$(docker inspect -f '{{.Config.Image}}' \"\$id\")\" = caddy:2.11.9-alpine ]"
   check "(dw) switching back: the app serves the login page" wait_for_login_page
   docker rmi "$image" >/dev/null 2>&1 || true
 }
@@ -236,7 +236,7 @@ duckdns_mode_checks() { # duckdns_mode_checks <valid duckdns env file> <dummy to
   validate=(docker run --rm --network none -v "$DEPLOY_DIR/caddy:/etc/caddy:ro" -e APP_HOST=myhome.duckdns.org -e TLS_MODE=duckdns -e "DUCKDNS_TOKEN=$token" "$image")
   check "(dv) duckdns mode: only the Caddy service gets TLS_MODE and the token" test "$(ENV_FILE="$env_file" COMPOSE_FILE="$files" services_with_tls_settings)" = caddy:
   check "(dv) duckdns mode: Compose builds Caddy as <project>-caddy" test "$(ENV_FILE="$env_file" COMPOSE_FILE="$files" compose config --images | grep -E 'caddy' | tr -d '\n')" = "$image"
-  check "(dv) tools_image works before the DuckDNS image exists (always the plain pinned image)" test "$(tools_image_for "$env_file")" = caddy:2.11.7-alpine
+  check "(dv) tools_image works before the DuckDNS image exists (always the plain pinned image)" test "$(tools_image_for "$env_file")" = caddy:2.11.9-alpine
   echo "== building the DuckDNS Caddy image (needs internet, takes a minute)"
   if ENV_FILE="$env_file" COMPOSE_FILE="$files" compose build caddy >"$TMP_DIR/caddy-build.log" 2>&1; then
     pass "(dv) the Caddy image builds from caddy.Dockerfile"
@@ -252,7 +252,7 @@ duckdns_mode_checks() { # duckdns_mode_checks <valid duckdns env file> <dummy to
   check "(dv) the adapted configuration keeps the token as a placeholder, never its value" \
     bash -c "grep -qF '{env.DUCKDNS_TOKEN}' <<<\"\$1\" && ! grep -qF '$token' <<<\"\$1\"" _ "$out"
   check "(dv) the token is not part of the image" bash -c "! docker history --no-trunc '$image' | grep -qF '$token'"
-  check "(dv) tools_image still uses the plain pinned image after the build" test "$(tools_image_for "$env_file")" = caddy:2.11.7-alpine
+  check "(dv) tools_image still uses the plain pinned image after the build" test "$(tools_image_for "$env_file")" = caddy:2.11.9-alpine
   docker rmi "$image" >/dev/null 2>&1 || true
 }
 
@@ -374,9 +374,9 @@ cmd_setup() {
   local caddy_validate='caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile' dummy_token='a1b2c3d4-0000-4000-8000-123456789abc'
   check "(du) a new install writes TLS_MODE=internal and neither a token nor COMPOSE_FILE" \
     bash -c "grep -qx 'TLS_MODE=internal' '$ENV_FILE' && ! grep -qE '^(DUCKDNS_TOKEN|COMPOSE_FILE)=' '$ENV_FILE'"
-  check "(du) internal mode runs the plain official Caddy image (caddy:2.11.7-alpine, nothing built)" caddy_image_is_plain_official
+  check "(du) internal mode runs the plain official Caddy image (caddy:2.11.9-alpine, nothing built)" caddy_image_is_plain_official
   check "(du) internal mode: no service gets TLS_MODE or the token" test -z "$(services_with_tls_settings)"
-  check "(du) tools_image uses the official image in internal mode" test "$(tools_image_for "$ENV_FILE")" = caddy:2.11.7-alpine
+  check "(du) tools_image uses the official image in internal mode" test "$(tools_image_for "$ENV_FILE")" = caddy:2.11.9-alpine
   check "(du) the Caddyfile is valid in mode internal (the default, TLS_MODE unset)" quietly compose exec -T caddy sh -c "unset TLS_MODE; $caddy_validate"
   check "(du) the Caddyfile is valid in mode internal" quietly compose exec -T -e TLS_MODE=internal caddy sh -c "$caddy_validate"
   err="$(compose exec -T -e TLS_MODE=bogus caddy sh -c "$caddy_validate" 2>&1 || true)"
@@ -929,7 +929,7 @@ SQL
 
   echo "== update with a failing build"
   local app_before app_after override="$TMP_DIR/broken-build.yml"
-  printf 'FROM caddy:2.11.7-alpine\nRUN exit 1\n' >"$TMP_DIR/Dockerfile.broken"
+  printf 'FROM caddy:2.11.9-alpine\nRUN exit 1\n' >"$TMP_DIR/Dockerfile.broken"
   printf 'services:\n  app:\n    build:\n      dockerfile: %s\n' "$TMP_DIR/Dockerfile.broken" >"$override"
   app_before="$(compose ps -q app)"
   if out="$(COMPOSE_FILE="$DEPLOY_DIR/compose.yml:$override" bash "$SCRIPTS_DIR/update" --no-pull 2>&1)"; then
